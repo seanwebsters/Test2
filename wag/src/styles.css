@@ -1077,33 +1077,33 @@ h4 {
 .sky.night {
   background: #2e3168;
 }
-.sky::before,
-.sky::after {
+div.sky::before,
+div.sky::after {
   content: '';
   position: absolute;
   border-radius: 50%;
 }
-.sky::before {
+div.sky::before {
   left: -30%;
   width: 110%;
   bottom: -18%;
   height: 46%;
   background: var(--grass);
 }
-.sky::after {
+div.sky::after {
   right: -40%;
   width: 110%;
   bottom: -24%;
   height: 46%;
   background: var(--grass-2);
 }
-.sky.night::before {
+div.sky.night::before {
   background: #3f6a4a;
 }
-.sky.night::after {
+div.sky.night::after {
   background: #355c40;
 }
-.sky.sunset::before {
+div.sky.sunset::before {
   background: #a3c46a;
 }
 .cloud {

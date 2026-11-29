@@ -72,7 +72,7 @@ function Game() {
       </AnimatePresence>
 
       {tab === 'world' && mailWaiting && (
-        <motion.button initial={{ scale: 0 }} animate={{ scale: 1, rotate: [0, -6, 6, 0] }} transition={{ rotate: { repeat: Infinity, duration: 2, repeatDelay: 1 } }} onClick={actions.collectMail} style={{ position: 'absolute', right: 16, top: 'calc(var(--safe-top) + 410px)', zIndex: 6, width: 56, height: 56, borderRadius: 18, background: '#fff', boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center' }} aria-label="A gift from a friend">
+        <motion.button initial={{ scale: 0 }} animate={{ scale: 1, rotate: [0, -6, 6, 0] }} transition={{ rotate: { repeat: Infinity, duration: 2, repeatDelay: 1 } }} onClick={actions.collectMail} style={{ position: 'absolute', left: 13, top: 'calc(var(--safe-top) + 330px)', zIndex: 6, width: 56, height: 56, borderRadius: 18, background: '#fff', boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center' }} aria-label="A gift from a friend">
           <svg viewBox="0 0 40 40" width="36" height="36">
             <rect x="4" y="10" width="32" height="22" rx="4" fill="#fbe1e8" stroke="#d0587a" strokeWidth="2" />
             <path d="M4 12 L20 24 L36 12" stroke="#d0587a" strokeWidth="2" fill="none" />
