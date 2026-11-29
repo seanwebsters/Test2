@@ -1419,3 +1419,317 @@ div.sky.sunset::before {
 div.sky {
   overflow: hidden;
 }
+
+/* =====================================================================
+   PREMIUM FINISH — keeps the chunky personality, adds light & depth:
+   soft sky gradients, glossy candy buttons, ambient shadows, glass bars.
+   ===================================================================== */
+:root {
+  --ambient: 0 18px 34px -14px rgba(40, 50, 80, 0.35);
+  --hi: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* sky with real light: gentle gradient + sun glow */
+div.sky.day {
+  background: radial-gradient(120% 60% at 80% 8%, #fff6d8 0%, rgba(255, 246, 216, 0) 45%), linear-gradient(180deg, #8fd0ea 0%, #b5e2f0 55%, #d8f0f2 100%);
+}
+div.sky.dawn {
+  background: radial-gradient(120% 60% at 80% 10%, #fff0d6 0%, rgba(255, 240, 214, 0) 45%), linear-gradient(180deg, #c9b8f0 0%, #f6c9c0 60%, #ffe2c2 100%);
+}
+div.sky.sunset {
+  background: radial-gradient(120% 70% at 75% 30%, #ffe3a3 0%, rgba(255, 227, 163, 0) 45%), linear-gradient(180deg, #8f7ad8 0%, #f09bb0 55%, #ffc69a 100%);
+}
+div.sky.night {
+  background: radial-gradient(90% 50% at 80% 10%, rgba(140, 130, 230, 0.45) 0%, rgba(140, 130, 230, 0) 50%), linear-gradient(180deg, #1c1d4a 0%, #2e3168 55%, #4b4690 100%);
+}
+div.sky::before {
+  background: linear-gradient(180deg, #a9d874, #8cc45e);
+  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.25);
+}
+div.sky::after {
+  background: linear-gradient(180deg, #8fc65c, #73ad48);
+  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* surfaces: crisp edge + soft ambient + top highlight */
+.card,
+.glass {
+  box-shadow: var(--hi), 0 6px 0 var(--edge), var(--ambient);
+}
+.row,
+.tile {
+  box-shadow: var(--hi), 0 4px 0 var(--edge), 0 12px 22px -14px rgba(40, 50, 80, 0.35);
+}
+.paper {
+  box-shadow: var(--hi), 0 6px 0 #e3d3ad, var(--ambient);
+}
+.sheet {
+  border-radius: 34px 34px 0 0;
+  box-shadow: 0 -20px 50px rgba(30, 30, 60, 0.28);
+}
+.scrim {
+  background: rgba(24, 26, 48, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* glossy candy buttons */
+.btn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--b) 72%, #fff) 0%, var(--b) 48%, color-mix(in srgb, var(--b) 88%, #000) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.1), 0 7px 0 var(--bd), 0 16px 24px -10px color-mix(in srgb, var(--bd) 70%, transparent);
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--bd) 85%, #000);
+  overflow: hidden;
+}
+.btn.cream {
+  text-shadow: none;
+  background: linear-gradient(180deg, #fff, #f3f1f6);
+}
+.btn::after {
+  left: 10%;
+  right: 10%;
+  top: 4px;
+  width: auto;
+  height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  box-shadow: none;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  transform: skewX(-20deg);
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.btn.xs::before,
+.btn.sm::before,
+.btn.cream::before,
+.btn:disabled::before {
+  display: none;
+}
+@keyframes shine {
+  0%,
+  70% {
+    left: -40%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+.btn:active:not(:disabled) {
+  transform: translateY(5px) scale(0.98);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 2px 0 var(--bd);
+}
+
+/* currency capsules — dark glass with overhanging icon */
+.currency {
+  position: relative;
+  height: 34px;
+  padding: 0 14px 0 30px;
+  margin-left: 14px;
+  background: rgba(28, 30, 58, 0.55);
+  color: #fff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 0 rgba(0, 0, 0, 0.12);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.currency > svg:first-child {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18));
+}
+
+/* floating glass tab bar */
+.tabbar {
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 10px);
+  padding: 8px 6px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 0 rgba(40, 50, 80, 0.12), 0 20px 40px -14px rgba(30, 30, 70, 0.45);
+}
+.tabbar::before {
+  display: none;
+}
+.tab {
+  color: #8a8798;
+}
+.tab.on {
+  color: #2d2a32;
+}
+.tab .tab-bg {
+  background: linear-gradient(180deg, #f1edfc, #e6e0fa);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.tab.centre {
+  margin-top: -36px;
+  color: #2d2a32;
+}
+.tab .centre-btn {
+  box-shadow: 0 0 0 6px #fff, 0 8px 0 6px rgba(40, 50, 80, 0.12), 0 18px 30px -6px rgba(60, 40, 120, 0.45);
+}
+.screen {
+  padding-bottom: calc(var(--safe-bottom) + 120px);
+}
+
+/* titles: game-style outlined white */
+.screen > h1,
+.screen h1.title,
+.screen > div > h1,
+.screen > div > div > h1 {
+  text-shadow: 0 3px 0 rgba(30, 40, 60, 0.28), 0 0 1px rgba(30, 40, 60, 0.5);
+}
+
+/* HUD pieces */
+.hud-tile {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 4px 0 color-mix(in srgb, var(--c) 60%, #000), 0 12px 18px -8px rgba(20, 20, 50, 0.5);
+}
+.hud-label {
+  font-family: var(--font-chunk);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: rgba(28, 30, 58, 0.6);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.hud-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-chunk);
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff7a8a, #e8445b);
+  box-shadow: 0 0 0 2.5px #fff, 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+.profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  background: rgba(28, 30, 58, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 0 rgba(0, 0, 0, 0.12);
+  color: #fff;
+  text-align: left;
+}
+.level-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-chunk);
+  font-size: 14px;
+  color: #3b2a00;
+  background: linear-gradient(180deg, #ffe68a, #f5b928);
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.goal-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--hi), 0 4px 0 var(--edge), var(--ambient);
+}
+
+/* puzzle HUD panel */
+.hud-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff, #f4f1fb);
+  box-shadow: var(--hi), 0 6px 0 rgba(40, 50, 80, 0.14), var(--ambient);
+}
+.moves-badge {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 40% 30%, #a48df0, #6a54bd 70%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 5px 0 #4b3a96, 0 14px 22px -8px rgba(60, 40, 120, 0.6);
+}
+.board-wrap {
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 10px 0 rgba(0, 0, 0, 0.22), 0 26px 40px -12px rgba(20, 20, 50, 0.5) !important;
+}
+.board {
+  box-shadow: inset 0 4px 10px rgba(40, 20, 0, 0.25);
+}
+.booster-tray {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 24px -12px rgba(30, 30, 70, 0.4);
+}
+.hud-panel .goal-chip {
+  background: #f1edfc;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.lesson-node {
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(0, 0, 0, 0.12), 0 6px 0 rgba(0, 0, 0, 0.2), 0 16px 24px -10px rgba(20, 20, 60, 0.45) !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+.icon-btn {
+  background: linear-gradient(180deg, #fff, #f1eef8);
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 var(--edge), 0 10px 18px -10px rgba(20, 20, 60, 0.4);
+}
+.chip,
+.pill-btn {
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 var(--edge), 0 8px 14px -10px rgba(20, 20, 60, 0.35);
+}
+.progress > i {
+  background: linear-gradient(180deg, #b9e25a, #7fb024);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.progress.gold > i {
+  background: linear-gradient(180deg, #ffe27a, #f5b020);
+}
+.progress.lav > i {
+  background: linear-gradient(180deg, #b8a6f4, #7e66d8);
+}

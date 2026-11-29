@@ -94,7 +94,7 @@ export function Puzzle({ level, bonusMoves, onExit }: { level: LevelDef; bonusMo
     if (!el) return;
     const ro = new ResizeObserver(() => {
       const w = Math.min(el.clientWidth - 20, 400) - 20;
-      const h = el.clientHeight - 24 - 92;
+      const h = el.clientHeight - 24 - 46 - 110;
       setCell(Math.max(30, Math.floor(Math.min(w, h) / W)));
     });
     ro.observe(el);
@@ -419,43 +419,52 @@ export function Puzzle({ level, bonusMoves, onExit }: { level: LevelDef; bonusMo
       <PieceDefs />
       <ThemeBackdrop chapter={level.chapter} />
       {/* header */}
-      <div style={{ padding: 'calc(var(--safe-top) + 12px) 14px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 2 }}>
-        <button className="icon-btn" onClick={() => setState('quit')} aria-label="Leave level">
+      <div style={{ padding: 'calc(var(--safe-top) + 10px) 12px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 2 }}>
+        <motion.button whileTap={{ scale: 0.9 }} className="icon-btn" onClick={() => setState('quit')} aria-label="Leave level">
           <Icon name="back" />
-        </button>
-        <div className="banner" style={{ fontSize: 17, padding: '6px 16px' }}>
-          {level.map ? 'Treasure Trail' : `Level ${level.num}`}
+        </motion.button>
+        <div className="profile-pill" style={{ padding: '6px 16px', fontFamily: 'var(--font-chunk)', fontSize: 17, letterSpacing: '.02em' }}>
+          {level.map ? 'Treasure Trail' : `${chapter.name} · ${level.num}`}
         </div>
-        <div style={{ width: 42 }} />
+        <span className="currency" style={{ marginLeft: 12 }}>
+          <Coin size={24} />
+          {s.coins}
+        </span>
       </div>
 
-      {/* dog stage */}
-      <div style={{ position: 'relative', height: 150, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 2 }}>
-        <div style={{ position: 'absolute', left: 12, top: 8, display: 'grid', gap: 6 }}>
-          {goals.map((g, k) => (
-            <GoalChip key={k} g={g} score={score} />
-          ))}
+      {/* HUD panel with the dog */}
+      <div style={{ position: 'relative', margin: '14px 12px 0', zIndex: 4 }}>
+        <div className="hud-panel" style={{ minHeight: 104 }}>
+          <div style={{ display: 'grid', gap: 6, minWidth: 96 }}>
+            <span style={{ fontSize: 10.5, fontWeight: 900, letterSpacing: '.08em', color: 'var(--ink-3)', textTransform: 'uppercase' }}>Goals</span>
+            {goals.map((g, k) => (
+              <GoalChip key={k} g={g} score={score} />
+            ))}
+          </div>
+          <div style={{ width: 120 }} />
+          <div className="moves-badge">
+            <div>
+              <div style={{ fontSize: 10.5, fontWeight: 900, letterSpacing: '.08em', opacity: 0.9, textTransform: 'uppercase' }}>Moves</div>
+              <motion.div key={moves} initial={{ scale: 1.5 }} animate={{ scale: 1 }} style={{ fontFamily: 'var(--font-chunk)', fontSize: 36, lineHeight: 1, color: moves <= 3 ? '#ffd0d8' : '#fff', textShadow: '0 2px 0 rgba(0,0,0,.25)' }}>
+                {moves}
+              </motion.div>
+            </div>
+          </div>
         </div>
-        <div style={{ position: 'absolute', right: 12, top: 8, textAlign: 'center', background: '#fff', borderRadius: 20, padding: '6px 14px', boxShadow: '0 5px 0 var(--edge)' }}>
-          <div className="tiny">Moves</div>
-          <motion.div key={moves} initial={{ scale: 1.4 }} animate={{ scale: 1 }} style={{ fontFamily: 'var(--font-chunk)', fontSize: 34, lineHeight: 1, color: moves <= 3 ? '#e0566e' : 'var(--ink)' }}>
-            {moves}
-          </motion.div>
-        </div>
-        <div style={{ position: 'relative', marginBottom: -24 }}>
+        <div style={{ position: 'absolute', left: '50%', bottom: -30, transform: 'translateX(-50%)', zIndex: 5 }}>
           <AnimatePresence>
             {bubble && (
-              <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} style={{ position: 'absolute', left: '72%', top: -6, background: '#fff', borderRadius: 14, padding: '4px 10px', fontFamily: 'var(--font-display)', fontWeight: 600, whiteSpace: 'nowrap', boxShadow: 'var(--shadow-sm)', zIndex: 3 }}>
+              <motion.div initial={{ scale: 0, opacity: 0, y: 6 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0, opacity: 0 }} style={{ position: 'absolute', left: '78%', top: -2, background: '#fff', borderRadius: 14, padding: '4px 10px', fontFamily: 'var(--font-chunk)', fontSize: 15, whiteSpace: 'nowrap', boxShadow: '0 3px 0 var(--edge), 0 10px 18px -8px rgba(0,0,0,.3)', zIndex: 3 }}>
                 {bubble}
               </motion.div>
             )}
           </AnimatePresence>
-          <Dog look={dog.look} pose={pose} size={118} shadow={false} onClick={() => react(trick(), 1200, `${['Woof!', 'Hi!', 'Again!'][Math.floor(Math.random() * 3)]}`)} />
+          <Dog look={dog.look} pose={pose} size={112} shadow={false} onClick={() => react(trick(), 1200, `${['Woof!', 'Hi!', 'Again!'][Math.floor(Math.random() * 3)]}`)} />
         </div>
       </div>
 
       {/* board */}
-      <div ref={wrapRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0 10px calc(var(--safe-bottom) + 10px)', position: 'relative', zIndex: 3 }}>
+      <div ref={wrapRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '46px 10px calc(var(--safe-bottom) + 10px)', position: 'relative', zIndex: 3 }}>
         <div className="board-wrap" style={{ background: chapter.frame, boxShadow: `0 8px 0 color-mix(in srgb, ${chapter.frame} 65%, #000)` }}>
           <div className="board" style={{ width: boardPx, height: boardPx }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}>
             {tiles}
@@ -498,7 +507,7 @@ export function Puzzle({ level, bonusMoves, onExit }: { level: LevelDef; bonusMo
           </AnimatePresence>
         </div>
       {/* booster bar */}
-      <div style={{ padding: '16px 16px 0', display: 'flex', justifyContent: 'center', gap: 14, position: 'relative', zIndex: 3 }}>
+      <div className="booster-tray" style={{ marginTop: 18, position: 'relative', zIndex: 3 }}>
         {(['zoomies', 'bone', 'sniffer'] as BoosterId[]).map((b) => {
           const n = s.puzzle.boosters[b];
           const on = booster === b;
@@ -514,7 +523,7 @@ export function Puzzle({ level, bonusMoves, onExit }: { level: LevelDef; bonusMo
                 }
                 setBooster(on ? null : b);
               }}
-              style={{ position: 'relative', width: 62, height: 62, borderRadius: '50%', display: 'grid', placeItems: 'center', background: on ? '#fff3c4' : 'rgba(255,255,255,.9)', boxShadow: on ? '0 0 0 4px #f7b928, 0 5px 0 var(--edge)' : '0 5px 0 var(--edge)' }}
+              style={{ position: 'relative', width: 62, height: 62, borderRadius: '50%', display: 'grid', placeItems: 'center', background: on ? 'linear-gradient(180deg,#fff8d6,#ffe58a)' : 'linear-gradient(180deg,#ffffff,#f1eef8)', boxShadow: on ? '0 0 0 4px #f7b928, 0 5px 0 var(--edge), 0 0 24px rgba(247,185,40,.6)' : 'inset 0 2px 0 #fff, 0 5px 0 var(--edge), 0 12px 18px -10px rgba(0,0,0,.35)' }}
               aria-label={b}
             >
               <BoosterIcon id={b} size={40} />
@@ -754,7 +763,7 @@ function ThemeBackdrop({ chapter }: { chapter: number }) {
     ['#e9eef9', '#cfd9ef'],
   ][chapter];
   return (
-    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', left: 0, right: 0, top: 40, height: 240, width: '100%', opacity: 0.9 }}>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '78%', width: '100%' }}>
       <path d="M0 220 Q80 150 160 200 Q240 120 320 190 Q370 160 400 180 L400 300 L0 300Z" fill={hills[0]} />
       <path d="M0 250 Q100 200 200 240 Q300 200 400 230 L400 300 L0 300Z" fill={hills[1]} />
       {chapter === 4 &&

@@ -11,7 +11,7 @@ import type { SeedPlot } from '../game/types';
 import { greeting, season, type Phase } from '../game/util';
 import { LEVELS } from '../match3/levels';
 import { Currencies, Sheet, Sky } from '../ui/Common';
-import { nextLevel } from './Play';
+import { nextLevel, nextProject } from './Play';
 
 const TRICK_POSE: Record<string, Pose> = { wave: 'wave', spin: 'spin', bow: 'bow', perk: 'perk', boop: 'boop', sniff: 'sniff', roll: 'roll' };
 
@@ -22,6 +22,7 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
   const lvl = levelFromXp(s.xp);
   const next = nextLevel(s.puzzle.best);
   const questsLeft = s.quests.filter((q) => !q.done).length;
+  const goal = nextProject(s.restored);
 
   // ---- wandering dog ----
   const [pos, setPos] = useState({ x: 420, y: 420 });
@@ -236,65 +237,67 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
       </div>
 
       {/* top HUD */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 'calc(var(--safe-top) + 12px) 14px 0', zIndex: 5 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <button onClick={onProfile} style={{ position: 'relative', width: 50, height: 50, borderRadius: '50%', overflow: 'hidden', border: '3px solid #fff', boxShadow: 'var(--shadow)', background: '#f6e3c4', flex: 'none' }} aria-label="Profile and settings">
-            {dog.photo ? <img src={dog.photo} alt={dog.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div style={{ marginTop: -2, marginLeft: -2 }}><Dog look={dog.look} size={54} shadow={false} /></div>}
-          </button>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 'calc(var(--safe-top) + 12px) 12px 0', zIndex: 5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+          <motion.button whileTap={{ scale: 0.95 }} onClick={onProfile} className="profile-pill" aria-label="Profile and settings">
+            <span style={{ position: 'relative', width: 44, height: 44, flex: 'none' }}>
+              <svg viewBox="0 0 44 44" width="44" height="44" style={{ position: 'absolute', inset: 0 }}>
+                <circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="4" />
+                <circle cx="22" cy="22" r="20" fill="none" stroke="#ffd84d" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${lvl.pct * 125.6} 125.6`} transform="rotate(-90 22 22)" />
+              </svg>
+              <span style={{ position: 'absolute', inset: 5, borderRadius: '50%', overflow: 'hidden', background: '#f6e3c4' }}>
+                {dog.photo ? <img src={dog.photo} alt={dog.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ display: 'block', marginTop: -1, marginLeft: -5 }}><Dog look={dog.look} size={44} shadow={false} /></span>}
+              </span>
+              <span className="level-badge">{lvl.level}</span>
+            </span>
+            <span style={{ display: 'grid', lineHeight: 1.1 }}>
+              <span style={{ fontFamily: 'var(--font-chunk)', fontSize: 16 }}>{dog.name}</span>
+              <span style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.85, display: 'flex', alignItems: 'center', gap: 3 }}>
+                <Flame size={13} /> {s.streak.count || 1} day{(s.streak.count || 1) > 1 ? 's' : ''}
+              </span>
+            </span>
+          </motion.button>
           <Currencies />
         </div>
-        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div>
-            <p style={{ fontFamily: 'var(--font-chunk)', fontSize: 16, color: '#fff', textShadow: '0 2px 0 rgba(30,40,20,.25)' }}>{greeting()},</p>
-            <h1 style={{ fontSize: 30, color: '#fff', textShadow: '0 3px 0 rgba(30,40,20,.25)' }}>
-              {p.ownerName} & {dog.name}!
-            </h1>
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
-          <span className="chip">
-            <Flame /> {s.streak.count || 1} day{(s.streak.count || 1) > 1 ? 's' : ''} together
-          </span>
-          <span className="chip" title="Friendship level">
-            <svg width="18" height="18" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#efe9fc" strokeWidth="5" />
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#f0607e" strokeWidth="5" strokeDasharray={`${lvl.pct * 88} 88`} className="ring-xp" style={{ transformOrigin: 'center' }} strokeLinecap="round" />
-            </svg>
-            Friendship {lvl.level}
-          </span>
-        </div>
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: 12, textAlign: 'center' }}>
+          <p style={{ display: 'inline-block', fontFamily: 'var(--font-chunk)', fontSize: 14, color: '#fff', letterSpacing: '.03em', background: 'rgba(28,30,58,.5)', padding: '3px 12px', borderRadius: 999, backdropFilter: 'blur(8px)' }}>{greeting()}, {p.ownerName}!</p>
+          <h1 style={{ fontSize: 32, color: '#fff', textShadow: '0 3px 0 rgba(30,40,60,.35), 0 0 2px rgba(30,40,60,.6), 0 8px 20px rgba(30,40,60,.25)', marginTop: 4 }}>{p.islandName}</h1>
+        </motion.div>
       </div>
 
       {/* side actions */}
-      <div style={{ position: 'absolute', right: 12, top: 'calc(var(--safe-top) + 170px)', display: 'grid', gap: 10, zIndex: 5 }}>
-        <SideBtn label="Build" onClick={() => setBuildOpen(true)} badge={PROJECTS.some((x) => !s.restored.includes(x.id) && s.puzzle.stars >= x.stars && (!x.requires || s.restored.includes(x.requires)))}>
-          <Star size={28} />
+      <div style={{ position: 'absolute', right: 10, top: 'calc(var(--safe-top) + 150px)', display: 'grid', gap: 12, zIndex: 5 }}>
+        <SideBtn label="Build" color="#f5b928" onClick={() => setBuildOpen(true)} badge={PROJECTS.some((x) => !s.restored.includes(x.id) && s.puzzle.stars >= x.stars && (!x.requires || s.restored.includes(x.requires)))}>
+          <Star size={32} />
         </SideBtn>
-        <SideBtn label="Decorate" onClick={() => setSheet('bag')}>
-          <svg viewBox="-34 -56 68 64" width="30" height="30">
-            <Deco id="lantern" />
+        <SideBtn label="Decorate" color="#a48df0" onClick={() => setSheet('bag')}>
+          <svg viewBox="-34 -56 68 64" width="34" height="34">
+            <Deco id="lantern" night />
           </svg>
         </SideBtn>
-        <SideBtn label="Garden" onClick={() => setSheet('garden')} badge={stages.some((x) => x >= 3)}>
-          <Seed size={26} />
+        <SideBtn label="Garden" color="#7cc35a" onClick={() => setSheet('garden')} badge={stages.some((x) => x >= 3)}>
+          <Seed size={30} />
         </SideBtn>
-        <SideBtn label={phase === 'night' ? 'Night' : 'Day'} onClick={() => actions.setTimeMode(s.timeMode === 'auto' ? (phase === 'night' ? 'day' : 'night') : s.timeMode === 'day' ? 'sunset' : s.timeMode === 'sunset' ? 'night' : 'auto')}>
-          <Icon name={phase === 'night' ? 'moon' : 'sun'} size={24} />
+        <SideBtn label={phase === 'night' ? 'Night' : 'Day'} color={phase === 'night' ? '#4b4690' : '#5ab9d6'} onClick={() => actions.setTimeMode(s.timeMode === 'auto' ? (phase === 'night' ? 'day' : 'night') : s.timeMode === 'day' ? 'sunset' : s.timeMode === 'sunset' ? 'night' : 'auto')}>
+          <span style={{ color: '#fff', display: 'grid' }}>
+            <Icon name={phase === 'night' ? 'moon' : 'sun'} size={28} />
+          </span>
         </SideBtn>
       </div>
-      <div style={{ position: 'absolute', left: 12, top: 'calc(var(--safe-top) + 170px)', display: 'grid', gap: 10, zIndex: 5 }}>
-        <SideBtn label="Quests" onClick={() => onTab('adventure')} badge={questsLeft > 0} count={questsLeft}>
-          <svg viewBox="0 0 32 32" width="28" height="28">
-            <rect x="6" y="5" width="20" height="24" rx="4" fill="#fff6e4" stroke="#c9a46a" strokeWidth="2" />
-            <rect x="11" y="2" width="10" height="6" rx="2" fill="#c9a46a" />
-            <path d="M10 14 l2 2 l4 -4 M10 21 l2 2 l4 -4" stroke="#5fae7a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <div style={{ position: 'absolute', left: 10, top: 'calc(var(--safe-top) + 150px)', display: 'grid', gap: 12, zIndex: 5 }}>
+        <SideBtn label="Quests" color="#f07a92" onClick={() => onTab('adventure')} badge={questsLeft > 0} count={questsLeft}>
+          <svg viewBox="0 0 32 32" width="32" height="32">
+            <rect x="6" y="5" width="20" height="24" rx="4" fill="#fff" />
+            <rect x="11" y="2" width="10" height="6" rx="2" fill="#ffd2da" />
+            <path d="M10 14 l2 2 l4 -4 M10 21 l2 2 l4 -4" stroke="#e8445b" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <path d="M19 14 h4 M19 21 h4" stroke="#f3b6c1" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </SideBtn>
-        <SideBtn label="Diary" onClick={() => onTab('diary')}>
-          <svg viewBox="0 0 32 32" width="28" height="28">
-            <path d="M4 8 Q10 5 16 9 Q22 5 28 8 L28 25 Q22 22 16 26 Q10 22 4 25Z" fill="#fffaf0" stroke="#b8875a" strokeWidth="2" />
-            <path d="M16 9 L16 26" stroke="#b8875a" strokeWidth="2" />
-            <path d="M20 15 C 18 13, 22 11, 22 14 C 22 11, 26 13, 24 15 L22 18Z" fill="#f0607e" />
+        <SideBtn label="Diary" color="#c79a6b" onClick={() => onTab('diary')}>
+          <svg viewBox="0 0 32 32" width="32" height="32">
+            <path d="M4 8 Q10 5 16 9 Q22 5 28 8 L28 25 Q22 22 16 26 Q10 22 4 25Z" fill="#fffaf0" />
+            <path d="M16 9 L16 26" stroke="#d9b98f" strokeWidth="2" />
+            <path d="M22 18 C 19 16, 19 12.5, 21 12.5 C 22 12.5, 22 13.5, 22 13.5 C 22 13.5, 22 12.5, 23 12.5 C 25 12.5, 25 16, 22 18Z" fill="#f0607e" />
           </svg>
         </SideBtn>
       </div>
@@ -302,7 +305,7 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
       {/* placing bar */}
       <AnimatePresence>
         {(placing || moving || selected) && (
-          <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="glass" style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(var(--safe-bottom) + 210px)', borderRadius: 20, padding: 10, display: 'flex', alignItems: 'center', gap: 10, zIndex: 6 }}>
+          <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="glass" style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(var(--safe-bottom) + 240px)', borderRadius: 20, padding: 10, display: 'flex', alignItems: 'center', gap: 10, zIndex: 6 }}>
             {placing && (
               <>
                 <svg viewBox="-34 -56 68 64" width="40" height="40">
@@ -348,14 +351,31 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
 
       {/* Play CTA */}
       {!placing && !moving && !selected && (
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(var(--safe-bottom) + 132px)', display: 'flex', justifyContent: 'center', zIndex: 5 }}>
-          <motion.button className="btn" onClick={onPlay} animate={{ scale: [1, 1.03, 1] }} transition={{ repeat: Infinity, duration: 2.2 }} style={{ minHeight: 66, padding: '0 34px', borderRadius: 26, flexDirection: 'row' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(var(--safe-bottom) + 150px)', display: 'grid', justifyItems: 'center', gap: 12, zIndex: 5 }}>
+          {goal && (
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => setBuildOpen(true)} className="goal-banner" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+              <Star size={26} />
+              <span style={{ display: 'grid', lineHeight: 1.15, textAlign: 'left' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Next on your island</span>
+                <span style={{ fontFamily: 'var(--font-chunk)', fontSize: 15 }}>{goal.name.replaceAll('{dog}', dog.name)}</span>
+              </span>
+              <span style={{ width: 64 }}>
+                <span className="progress gold" style={{ display: 'block', height: 9 }}>
+                  <i style={{ width: `${Math.min(1, s.puzzle.stars / goal.stars) * 100}%` }} />
+                </span>
+                <span style={{ display: 'block', fontSize: 11, fontWeight: 800, textAlign: 'right', marginTop: 2 }}>
+                  {Math.min(s.puzzle.stars, goal.stars)}/{goal.stars}
+                </span>
+              </span>
+            </motion.button>
+          )}
+          <motion.button className="btn" onClick={onPlay} whileTap={{ scale: 0.96 }} style={{ minHeight: 70, padding: '0 44px 0 34px', borderRadius: 999, flexDirection: 'row', gap: 14 }}>
             <svg viewBox="0 0 24 24" width="30" height="30">
-              <path d="M7 4 L20 12 L7 20Z" fill="#fff" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M7 4 L20 12 L7 20Z" fill="#fff" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
             </svg>
             <span style={{ display: 'grid', lineHeight: 1, textAlign: 'left' }}>
-              <span style={{ fontSize: 24 }}>Play</span>
-              <span style={{ fontSize: 14, opacity: 0.95 }}>{s.puzzle.best[LEVELS[LEVELS.length - 1].id] ? 'Replay any level' : `Level ${next.num}`}</span>
+              <span style={{ fontSize: 28 }}>Play</span>
+              <span style={{ fontSize: 15, opacity: 0.95 }}>{s.puzzle.best[LEVELS[LEVELS.length - 1].id] ? 'Replay any level' : `Level ${next.num}`}</span>
             </span>
           </motion.button>
         </div>
@@ -364,7 +384,7 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
       {/* first-visit coach */}
       <AnimatePresence>
         {!s.seenIntro && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card" style={{ position: 'absolute', left: 20, right: 20, bottom: 'calc(var(--safe-bottom) + 216px)', padding: 14, zIndex: 7, display: 'flex', gap: 10, alignItems: 'center' }}>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card" style={{ position: 'absolute', left: 20, right: 20, bottom: 'calc(var(--safe-bottom) + 300px)', padding: 14, zIndex: 7, display: 'flex', gap: 10, alignItems: 'center' }}>
             <Icon name="hand" size={30} />
             <p style={{ fontWeight: 700 }}>
               This is {p.islandName}. <b>Tap {dog.name}</b> to say hello — then drag to explore.
@@ -387,16 +407,14 @@ export function WorldScreen({ phase, onPlay, onTab, onProfile, buildOpen, setBui
   );
 }
 
-function SideBtn({ children, label, onClick, badge, count }: { children: React.ReactNode; label: string; onClick: () => void; badge?: boolean; count?: number }) {
+function SideBtn({ children, label, onClick, badge, count, color }: { children: React.ReactNode; label: string; onClick: () => void; badge?: boolean; count?: number; color: string }) {
   return (
-    <motion.button whileTap={{ scale: 0.9 }} onClick={onClick} style={{ display: 'grid', justifyItems: 'center', gap: 2 }}>
-      <span style={{ position: 'relative', width: 54, height: 54, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', boxShadow: '0 5px 0 var(--edge)' }}>
+    <motion.button whileTap={{ scale: 0.88 }} whileHover={{ y: -2 }} onClick={onClick} style={{ display: 'grid', justifyItems: 'center', gap: 4 }}>
+      <span className="hud-tile" style={{ ['--c' as string]: color }}>
         {children}
-        {badge && (
-          <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, background: '#f0607e', color: '#fff', fontSize: 10.5, fontWeight: 900, display: 'grid', placeItems: 'center', border: '2px solid #fff', padding: '0 3px' }}>{count ?? '!'}</span>
-        )}
+        {badge && <span className="hud-badge">{count ?? '!'}</span>}
       </span>
-      <span style={{ fontFamily: 'var(--font-chunk)', fontSize: 13, letterSpacing: '.02em', color: '#fff', textShadow: '0 2px 0 rgba(30,40,20,.35)' }}>{label}</span>
+      <span className="hud-label">{label}</span>
     </motion.button>
   );
 }
