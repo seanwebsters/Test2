@@ -161,8 +161,11 @@ export const GENERATORS: Record<GeneratorId, Generator> = {
 };
 
 /** Which item from a generator, given a random number in [0,1) for chain and one for level. */
-export function rollGenerator(gen: GeneratorId, r1: number, r2: number): ItemKey {
+export function rollGenerator(gen: GeneratorId, r1: number, r2: number, prefer?: ChainId): ItemKey {
   const g = GENERATORS[gen];
+  // mostly give what the current order needs
+  if (prefer && g.yields.some((y) => y.chain === prefer) && r1 < 0.8) return key(prefer, r2 < 0.12 ? 2 : 1);
+  if (prefer && g.yields.some((y) => y.chain === prefer)) r1 = (r1 - 0.8) / 0.2;
   const total = g.yields.reduce((s, y) => s + y.weight, 0);
   let x = r1 * total;
   let chain = g.yields[0].chain;

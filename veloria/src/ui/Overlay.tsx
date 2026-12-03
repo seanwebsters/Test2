@@ -574,3 +574,27 @@ export function Awakening() {
     </div>
   );
 }
+
+/** the big moment when an order brings part of the city back */
+export function Celebrate() {
+  const c = useGame((s) => s.celebrate);
+  if (!c) return null;
+  const bits = Array.from({ length: 36 }, (_, i) => ({
+    left: `${(i * 37) % 100}%`,
+    delay: `${(i % 9) * 0.07}s`,
+    dur: `${2.2 + (i % 5) * 0.3}s`,
+    drift: `${((i * 53) % 120) - 60}px`,
+    color: ['#f6b9c7', '#fbe2b6', '#d9c7f2', '#fff4e4', '#e89aac'][i % 5],
+  }));
+  return (
+    <div className="celebrate" key={c.t}>
+      {bits.map((b, i) => (
+        <i key={i} className="confetti" style={{ left: b.left, background: b.color, animationDelay: b.delay, animationDuration: b.dur, ['--drift' as string]: b.drift }} />
+      ))}
+      <div className="celebrate-inner">
+        <div className="celebrate-title">{c.title}</div>
+        <div className="celebrate-sub">{c.sub}</div>
+      </div>
+    </div>
+  );
+}

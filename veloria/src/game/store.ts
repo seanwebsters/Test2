@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Board, bumpUid, drop, nearestEmpty, firstEmpty, starterBoard, take, uid, idx } from './board';
-import { GeneratorId, ItemKey, key, parse, rollGenerator, sellValue, itemName } from './items';
+import { GENERATORS, GeneratorId, ItemKey, key, parse, rollGenerator, sellValue, itemName } from './items';
 import { QUESTS, questForStep, RestoreId } from './quests';
 import { CASS_GIFT, CASS_IDLE, GIFT_LINES, IDLE_LINES, INSPECT, LetterId, Line, MEMORIES, SCRIPTS, ScriptId, STEP, TIERS } from './story';
 import { GLIMMERS, GLIMMER_RESPAWN_MS, PLACES, V2 } from './layout';
 import { sfx } from './audio';
 import type { Request } from './requests';
+import { neededChains } from './guide';
 
 function buzz(p: number | number[]) {
   try {
@@ -92,6 +93,8 @@ interface Live {
   /** last board event, for animations: a spawn flying out of a generator, or a merge */
   fx: { kind: 'spawn' | 'merge'; uid: number; from: number; to: number; combo: number; t: number } | null;
   combo: { n: number; at: number };
+  /** the big moment after an order is delivered */
+  celebrate: { title: string; sub: string; t: number } | null;
 }
 
 interface Actions {
@@ -168,6 +171,16 @@ function fresh(): Saved {
 
 let toastId = 1;
 
+const CELEBRATE: Record<string, string> = {
+  spark: 'A Small Spark!',
+  fountain: 'The Fountain Flows',
+  garden: 'The Garden Blooms',
+  bookshop: 'The Bookshop Wakes',
+  bell: 'The Great Bell Rings',
+  lanterns: 'Lanterns on the Water',
+  festival: 'The Festival Begins',
+};
+
 /** put her name into a script */
 function personalise(lines: Line[], name: string): Line[] {
   const n = name || 'Dreamer';
@@ -200,6 +213,15 @@ export function tierOf(aff: number) {
 export const useGame = create<State>()(
   persist(
     (set, get) => {
+      /** a new order is waiting: go straight to the board for it */
+      const toBoard = () =>
+        setTimeout(() => {
+          const st = get();
+          if (st.dialogue || st.book.open || st.screen !== 'game') return;
+          set({ tab: 'merge', selected: null });
+          sfx('tab');
+        }, 700);
+
       /** after a script ends */
       const onEnd = (id: Dialogue['id']) => {
         const s = get();
@@ -209,12 +231,15 @@ export const useGame = create<State>()(
             break;
           case 'meet':
             set({ step: STEP.q1, hint: null, focus: null });
+            toBoard();
             break;
           case 'q1_done':
             set({ step: STEP.q2, focus: null });
+            toBoard();
             break;
           case 'q2_done':
             set({ step: STEP.q3, focus: null });
+            toBoard();
             break;
           case 'q3_done':
             set({ step: STEP.ending1 });
@@ -222,15 +247,19 @@ export const useGame = create<State>()(
             break;
           case 'wake2':
             set({ step: STEP.q4, focus: null });
+            toBoard();
             break;
           case 'q4_done':
             set({ step: STEP.q5, focus: null });
+            toBoard();
             break;
           case 'wake3':
             set({ step: STEP.q6, focus: null });
+            toBoard();
             break;
           case 'q6_done':
             set({ step: STEP.q7, focus: null });
+            toBoard();
             break;
           case 'mem_boats':
           case 'mem_ledge':
@@ -305,6 +334,7 @@ export const useGame = create<State>()(
         himSaid: null,
         fx: null,
         combo: { n: 0, at: 0 },
+        celebrate: null,
 
         begin() {
           const s = get();
@@ -436,7 +466,8 @@ export const useGame = create<State>()(
             sfx('deny');
             return false;
           }
-          const item = rollGenerator(c.gen as GeneratorId, Math.random(), Math.random());
+          const prefer = neededChains(s.board, questForStep(s.step)).find((ch) => GENERATORS[c.gen as GeneratorId].yields.some((y) => y.chain === ch));
+          const item = rollGenerator(c.gen as GeneratorId, Math.random(), Math.random(), prefer);
           const board = s.board.slice();
           const id = uid();
           board[to] = { kind: 'item', item, uid: id };
@@ -568,8 +599,14 @@ export const useGame = create<State>()(
             selected: null,
           });
           sfx('quest');
+          buzz([30, 60, 30]);
           if (q.restores) setTimeout(() => sfx('restore'), 1500);
-          get().toast({ text: `${q.title} — complete` });
+          const lvl = timeLevel(restored);
+          set({
+            mergeTutorial: true,
+            celebrate: { title: CELEBRATE[q.restores ?? 'spark'], sub: lvl ? `Veloria awakens · ${lvl} of 5` : q.title, t: Date.now() },
+          });
+          setTimeout(() => set({ celebrate: null }), 3000);
           if (q.id === 'q4') {
             // the writing desk wakes with the bookshop, if it has not already
             const b = get().board.map((c) => (c && c.kind === 'gen' && c.gen === 'desk' ? { ...c, frozen: false } : c));

@@ -5,7 +5,7 @@ import { setMuted, unlockAudio } from './game/audio';
 import { SvgDefs } from './ui/ItemIcon';
 import { MergeScreen } from './ui/MergeScreen';
 import { Book } from './ui/Book';
-import { Awakening, FlyLayer, Dialogue, Fade, LovePanel, Nav, Objective, Prompt, Title, Toasts, TopBar } from './ui/Overlay';
+import { Awakening, Celebrate, FlyLayer, Dialogue, Fade, LovePanel, Nav, Objective, Prompt, Title, Toasts, TopBar } from './ui/Overlay';
 
 export function App() {
   const screen = useGame((s) => s.screen);
@@ -37,6 +37,7 @@ export function App() {
           <Toasts />
           <Awakening />
           <FlyLayer />
+          <Celebrate />
           {!bookOpen && <Nav />}
         </div>
       )}
